@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Arsip AHU by OoZ" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+
+  <title>GEDUNG ARSIP DITJEN AHU by OoZ - Checklist Inspeksi Paperless</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js untuk Grafik Pemakaian kWh -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+    .print-only { display: none; }
+    .canvas-container { touch-action: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+
+    @keyframes splashBar { 0% { width: 0%; } 100% { width: 100%; } }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-animate-bar { animation: splashBar 3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .splash-animate-pop { animation: splashPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .splash-fade-out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== SPLASH SCREEN (3 DETIK) ==================== -->
+  <div id="splash-screen" class="no-print fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white flex flex-col items-center justify-center px-6 transition-all duration-300 ease-out">
+    <div class="splash-animate-pop flex flex-col items-center text-center max-w-sm w-full">
+      <div class="w-28 h-28 rounded-3xl overflow-hidden shadow-2xl shadow-amber-400/20 flex items-center justify-center mb-5">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full" aria-label="Logo OoZ">
+          <defs>
+            <linearGradient id="oozBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#142942"/>
+              <stop offset="100%" stop-color="#0b1829"/>
+            </linearGradient>
+            <linearGradient id="oozGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f7e2a8"/>
+              <stop offset="50%" stop-color="#d8b467"/>
+              <stop offset="100%" stop-color="#b58d3d"/>
+            </linearGradient>
+          </defs>
+          <!-- Bingkai Rounded Kotak -->
+          <rect x="10" y="10" width="180" height="180" rx="40" fill="url(#oozBg)" stroke="url(#oozGold)" stroke-width="3.5"/>
+          <!-- Siluet Gedung -->
+          <path d="M84 96 V56 L99 45 V94" fill="none" stroke="url(#oozGold)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M99 45 L116 56 V96" fill="none" stroke="url(#oozGold)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <line x1="99" y1="45" x2="99" y2="108" stroke="url(#oozGold)" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Aksen Cahaya Biru Halus -->
+          <line x1="92" y1="58" x2="92" y2="90" stroke="#38bdf8" stroke-width="1.5" opacity="0.55"/>
+          <line x1="106" y1="58" x2="106" y2="90" stroke="#38bdf8" stroke-width="1.5" opacity="0.55"/>
+          <!-- Huruf O Besar -->
+          <circle cx="72" cy="118" r="24" fill="none" stroke="url(#oozGold)" stroke-width="11"/>
+          <circle cx="72" cy="118" r="16.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.4"/>
+          <!-- Huruf o Kecil -->
+          <circle cx="99" cy="118" r="11" fill="url(#oozBg)" stroke="url(#oozGold)" stroke-width="6.5"/>
+          <!-- Huruf Z -->
+          <path d="M114 96 H152 L114 142 H152" fill="none" stroke="url(#oozGold)" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/>
+          <line x1="143" y1="101" x2="123" y2="136" stroke="#38bdf8" stroke-width="1.2" opacity="0.35"/>
+        </svg>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">GEDUNG ARSIP DITJEN AHU</h1>
+      <span class="text-sm font-bold text-amber-400 tracking-wide mt-0.5">by OoZ</span>
+      <p class="text-xs text-blue-200/80 mt-2">Sistem Checklist Inspeksi &amp; Monitoring Paperless</p>
+      <div class="w-full max-w-[200px] h-1.5 bg-white/15 rounded-full overflow-hidden mt-6">
+        <div class="h-full bg-gradient-to-r from-amber-300 to-amber-500 rounded-full splash-animate-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LAMAN LOGIN MULTI-USER ==================== -->
+  <div id="login-screen" class="no-print fixed inset-0 z-[90] bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 flex items-center justify-center p-4 transition-opacity duration-300 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-white/10">
+      <div class="bg-slate-900 text-white p-6 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg mx-auto mb-3">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-lg font-extrabold tracking-tight">GEDUNG ARSIP DITJEN AHU</h2>
+        <p class="text-xs font-bold text-amber-400 mt-0.5">by OoZ</p>
+        <p class="text-xs text-slate-300 mt-2">Masuk menggunakan User ID &amp; Password Anda.</p>
+      </div>
+
+      <form onsubmit="handleUserLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label for="login-userid-input" class="block text-xs font-bold text-slate-700 mb-1.5">User ID</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="login-userid-input" required autocomplete="username" placeholder="Contoh: admin / budi"
+              class="w-full pl-10 pr-4 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password-input" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="password" id="login-password-input" required autocomplete="current-password" placeholder="Masukkan password..."
+              class="w-full pl-10 pr-11 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50 focus:bg-white transition" />
+            <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="Lihat/Sembunyikan Password">
+              <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-2 text-center">
+            User ID atau Password salah.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none justify-center">
+          <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+          <span>Ingat sesi login di perangkat ini</span>
+        </label>
+
+        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md transition">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Aplikasi
+        </button>
+
+        <p class="text-[11px] text-slate-400 text-center">
+          Hubungi Administrator jika belum memiliki User ID.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-md shrink-0">
+          <i data-lucide="building-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">
+            GEDUNG ARSIP DITJEN AHU <span class="text-amber-400">by OoZ</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-blue-200">
+            Sistem Checklist Inspeksi &amp; Monitoring Paperless
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- Info User Aktif -->
+        <div id="active-user-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/15">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="active-user-label">-</span>
+        </div>
+
+        <!-- Status Koneksi -->
+        <div id="conn-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="conn-text">Lokal (Siap Online)</span>
+        </div>
+
+        <!-- Tombol Install PWA -->
+        <button id="btn-install-pwa" type="button" onclick="installPWA()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition shadow">
+          <i data-lucide="download-cloud" class="w-4 h-4"></i>
+          <span>Install App</span>
+        </button>
+
+        <!-- Pengaturan Cloud Firebase -->
+        <button type="button" onclick="openFirebaseModal()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Pengaturan Cloud Firebase">
+          <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Tombol Logout -->
+        <button type="button" onclick="logoutApp()" class="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 border border-rose-400/30 transition" title="Keluar / Ganti Akun">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <div class="max-w-7xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto border-t border-white/10">
+      <button type="button" onclick="switchTab('form')" id="tab-form" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-400 text-amber-300 whitespace-nowrap transition">
+        <i data-lucide="clipboard-check" class="w-4 h-4"></i> Form Inspeksi
+      </button>
+      <button type="button" onclick="switchTab('history')" id="tab-history" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i> Riwayat &amp; Rekap
+        <span id="badge-count" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-blue-500/40 text-white">0</span>
+      </button>
+      <!-- Tab Khusus Admin -->
+      <button type="button" onclick="switchTab('users')" id="tab-users" class="tab-btn hidden flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+        <i data-lucide="users" class="w-4 h-4"></i> Kelola User
+        <span id="badge-users-count" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-400/20 text-amber-300">1</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 sm:py-6">
+
+    <!-- ==================== TAB 1: FORM INSPEKSI ==================== -->
+    <section id="view-form" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 no-print">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-5 h-5 text-blue-600"></i>
+            Pilih Lokasi Gedung / Area
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">Pilih lokasi inspeksi di bawah ini untuk membuka form checklist yang sesuai.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="quick-scan-grid"></div>
+      </div>
+
+      <!-- Pencatatan kWh Meter -->
+      <div class="bg-white rounded-2xl shadow-sm border border-blue-200/80 p-4 sm:p-6 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Pencatatan kWh Meter (LWBP &amp; WBP)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Khusus pencatatan stand meter listrik di beranda (terpisah dari checklist gedung).</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Kalkulasi Otomatis</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-end">
+          <div>
+            <label for="input-kwh-lwbp" class="block text-xs font-semibold text-slate-700 mb-1">kWh LWBP <span class="text-slate-400 font-normal">(Luar Beban Puncak)</span></label>
+            <div class="relative">
+              <input type="number" step="any" min="0" id="input-kwh-lwbp" oninput="calculateTotalKwh()" placeholder="0.00"
+                class="w-full pl-3.5 pr-12 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">kWh</span>
+            </div>
+          </div>
+          <div>
+            <label for="input-kwh-wbp" class="block text-xs font-semibold text-slate-700 mb-1">kWh WBP <span class="text-slate-400 font-normal">(Waktu Beban Puncak)</span></label>
+            <div class="relative">
+              <input type="number" step="any" min="0" id="input-kwh-wbp" oninput="calculateTotalKwh()" placeholder="0.00"
+                class="w-full pl-3.5 pr-12 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none">kWh</span>
+            </div>
+          </div>
+          <div>
+            <label for="input-kwh-total" class="block text-xs font-bold text-blue-900 mb-1">Total kWh (LWBP + WBP)</label>
+            <div class="relative">
+              <input type="text" id="input-kwh-total" readonly value="0.00"
+                class="w-full pl-3.5 pr-12 py-2.5 text-sm font-extrabold text-blue-900 rounded-xl border-2 border-blue-400 bg-blue-100/70 outline-none cursor-default" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-blue-700 pointer-events-none">kWh</span>
+            </div>
+          </div>
+          <div>
+            <button type="button" id="btn-save-kwh" onclick="submitKwhOnly()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Catatan kWh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik Pemakaian kWh per Hari (Beranda) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Grafik Pemakaian kWh per Hari</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Pemakaian harian dihitung dari selisih stand hari ini dikurangi hari sebelumnya (LWBP &amp; WBP).</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="kwh-chart-range" onchange="renderKwhDailyChart()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="7">7 Hari Terakhir</option>
+              <option value="14">14 Hari Terakhir</option>
+              <option value="30">30 Hari Terakhir</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ringkasan Singkat -->
+        <div class="grid grid-cols-3 gap-2.5 mb-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+            <p class="text-[10px] font-semibold text-slate-500 uppercase">Rata-rata / Hari</p>
+            <p id="kwh-stat-avg" class="text-sm sm:text-base font-extrabold text-slate-900">0.00 kWh</p>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-center">
+            <p class="text-[10px] font-semibold text-blue-700 uppercase">Tertinggi</p>
+            <p id="kwh-stat-max" class="text-sm sm:text-base font-extrabold text-blue-800">0.00 kWh</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+            <p class="text-[10px] font-semibold text-emerald-700 uppercase">Data Terakhir</p>
+            <p id="kwh-stat-last" class="text-sm sm:text-base font-extrabold text-emerald-800">0.00 kWh</p>
+          </div>
+        </div>
+
+        <!-- Kanvas Grafik -->
+        <div class="relative w-full h-64 sm:h-72">
+          <canvas id="kwh-daily-chart"></canvas>
+          <div id="kwh-chart-empty" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-50/90 rounded-xl border border-dashed border-slate-300 text-slate-400">
+            <i data-lucide="line-chart" class="w-8 h-8 mb-1 opacity-60"></i>
+            <p class="text-xs font-medium text-center px-4">Belum ada data pencatatan kWh meter.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Form -->
+      <form id="checklist-form" onsubmit="submitReport(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Form Inspeksi Aktif</span>
+            <h3 id="active-location-title" class="text-lg sm:text-xl font-extrabold mt-0.5">Gedung Office</h3>
+            <p id="active-location-code" class="text-xs text-slate-300">Kode Lokasi: AHU-OFFICE</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="markAllNormal()" class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition shadow-sm">
+              <i data-lucide="check-check" class="w-4 h-4"></i> Tandai Semua Normal
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-6">
+          <!-- Info Otomatis Petugas & Waktu (Read-Only dari User ID) -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
+              <span class="flex items-center gap-1.5 font-semibold text-blue-900">
+                <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i>
+                <span id="auto-info-inspector">-</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-600">
+                <i data-lucide="id-card" class="w-3.5 h-3.5 text-slate-400"></i>
+                NIP: <strong id="auto-info-nip">-</strong>
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-600">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                Shift: <strong id="auto-info-shift">-</strong>
+              </span>
+            </div>
+            <span class="flex items-center gap-1.5 font-mono font-semibold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-blue-100">
+              <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span id="auto-info-datetime">-</span>
+            </span>
+          </div>
+
+          <div id="checklist-items-container" class="space-y-5"></div>
+
+          <!-- Dokumentasi Foto -->
+          <div class="border-t border-slate-200 pt-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
+                  Dokumentasi Foto Laporan
+                </h4>
+                <p class="text-xs text-slate-500">Unggah banyak foto dari kamera HP atau galeri (otomatis dikompresi agar ringan).</p>
+              </div>
+              <div class="flex gap-2">
+                <label class="cursor-pointer flex items-center gap-1.5 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold rounded-xl transition">
+                  <i data-lucide="camera" class="w-4 h-4"></i> Ambil Foto
+                  <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotoUpload(event, 'Umum')" class="hidden" />
+                </label>
+                <label class="cursor-pointer flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold rounded-xl transition">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i> Dari Galeri
+                  <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event, 'Umum')" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div id="photo-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Catatan Umum -->
+          <div>
+            <label for="input-general-notes" class="block text-sm font-bold text-slate-900 mb-1.5">Catatan Umum / Tindak Lanjut</label>
+            <textarea id="input-general-notes" rows="3" placeholder="Tuliskan ringkasan kondisi umum, nomor tiket perbaikan, atau rekomendasi..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+          </div>
+
+          <!-- Tanda Tangan Digital -->
+          <div class="border-t border-slate-200 pt-5">
+            <div class="flex items-center justify-between mb-2 max-w-md">
+              <label class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="pen-tool" class="w-4 h-4 text-blue-600"></i>
+                Tanda Tangan Digital Petugas *
+              </label>
+              <button type="button" onclick="clearSignature()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Hapus TTD
+              </button>
+            </div>
+            <div class="canvas-container relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden max-w-md">
+              <canvas id="signature-canvas" width="440" height="160" class="w-full h-40 cursor-crosshair block"></canvas>
+              <span id="sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                Tanda tangan di sini menggunakan jari / mouse
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-200 no-print">
+            <button type="button" onclick="resetForm()" class="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Reset Form</button>
+            <button type="submit" id="btn-submit" class="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition">
+              <i data-lucide="send" class="w-4 h-4"></i> Simpan &amp; Kirim Laporan
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 2: RIWAYAT & REKAP ==================== -->
+    <section id="view-history" class="hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Laporan</p>
+          <p id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+          <p class="text-xs font-medium text-emerald-600">Status Normal</p>
+          <p id="stat-normal" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
+          <p class="text-xs font-medium text-amber-600">Perlu Perhatian</p>
+          <p id="stat-warning" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
+          <p class="text-xs font-medium text-rose-600">Temuan / Rusak</p>
+          <p id="stat-issue" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between no-print">
+        <div class="flex flex-wrap gap-2 flex-1">
+          <input type="text" id="filter-search" oninput="renderHistory()" placeholder="Cari petugas, lokasi, catatan..."
+            class="flex-1 min-w-[180px] px-3.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="filter-location" onchange="renderHistory()" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Semua Lokasi (6)</option>
+          </select>
+          <select id="filter-status" onchange="renderHistory()" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Semua Status</option>
+            <option value="Normal">Normal</option>
+            <option value="Perlu Perhatian">Perlu Perhatian</option>
+            <option value="Rusak/Temuan">Rusak/Temuan</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportCSV()" class="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV/Excel
+          </button>
+          <button type="button" onclick="printRecapWithPhotos()" class="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl transition">
+            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3 font-bold">Waktu</th>
+                <th class="px-4 py-3 font-bold">Lokasi</th>
+                <th class="px-4 py-3 font-bold">Petugas / Shift</th>
+                <th class="px-4 py-3 font-bold text-right">kWh Total</th>
+                <th class="px-4 py-3 font-bold">Status</th>
+                <th class="px-4 py-3 font-bold text-center">Foto</th>
+                <th class="px-4 py-3 font-bold text-right no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="history-empty" class="hidden py-12 text-center text-slate-400">
+          <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+          <p class="text-sm font-medium">Belum ada laporan checklist yang tersimpan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wadah Khusus Cetak Rekap PDF (dengan Foto) -->
+    <div id="print-recap-container" class="print-only space-y-6 p-2"></div>
+
+    <!-- ==================== TAB 3: KELOLA USER (KHUSUS ADMIN) ==================== -->
+    <section id="view-users" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
+              Tambah User ID Baru
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">Hanya Administrator yang dapat menambah, mengubah password, atau menghapus akun petugas.</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+            Akses Administrator
+          </span>
+        </div>
+
+        <form id="add-user-form" onsubmit="handleSaveUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label for="new-userid" class="block text-xs font-bold text-slate-700 mb-1">User ID *</label>
+            <input type="text" id="new-userid" required placeholder="cth: budi"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none lowercase" />
+          </div>
+          <div>
+            <label for="new-fullname" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+            <input type="text" id="new-fullname" required placeholder="Budi Santoso"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label for="new-nip" class="block text-xs font-bold text-slate-700 mb-1">NIP / ID (Opsional)</label>
+            <input type="text" id="new-nip" placeholder="19920404..."
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div>
+            <label for="new-password" class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+            <input type="text" id="new-password" required placeholder="Password awal"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+          <div class="flex gap-2">
+            <div class="flex-1">
+              <label for="new-role" class="block text-xs font-bold text-slate-700 mb-1">Role</label>
+              <select id="new-role" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="petugas">Petugas</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button type="submit" class="self-end px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition shrink-0">
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Daftar User -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Daftar Akun Terdaftar</h3>
+          <span id="users-sync-hint" class="text-[11px] font-semibold text-slate-500">Tersimpan Lokal &amp; RTDB</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3 font-bold">User ID</th>
+                <th class="px-4 py-3 font-bold">Nama Lengkap</th>
+                <th class="px-4 py-3 font-bold">NIP / ID</th>
+                <th class="px-4 py-3 font-bold">Role</th>
+                <th class="px-4 py-3 font-bold">Password</th>
+                <th class="px-4 py-3 font-bold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    &copy; 2026 GEDUNG ARSIP DITJEN AHU by OoZ &mdash; Sistem Checklist Inspeksi Digital (Paperless)
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Modal Detail Laporan -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeDetailModal()">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="detail-title" class="text-lg font-bold">Detail Laporan</h3>
+          <p id="detail-subtitle" class="text-xs text-slate-300"></p>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="detail-body" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end gap-2 no-print">
+        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 text-sm font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox Foto -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4">
+    <button type="button" class="absolute top-4 right-4 text-white bg-white/10 hover:bg-white/20 p-2 rounded-full"><i data-lucide="x" class="w-6 h-6"></i></button>
+    <div onclick="event.stopPropagation()" class="max-w-4xl max-h-[90vh] flex flex-col items-center">
+      <img id="lightbox-img" src="" alt="Preview Foto" class="max-h-[80vh] rounded-lg object-contain shadow-2xl" />
+      <p id="lightbox-caption" class="text-white text-sm mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <!-- Modal Konfigurasi Firebase RTDB -->
+  <div id="firebase-modal" onclick="closeFirebaseModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-blue-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2"><i data-lucide="cloud" class="w-5 h-5"></i> Mode Online / Firebase RTDB</h3>
+        <button type="button" onclick="closeFirebaseModal()" class="p-1 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Hubungkan aplikasi ke <strong>Firebase Realtime Database (RTDB)</strong> agar seluruh tim dapat mengirim &amp; memantau laporan serta akun user secara <strong>real-time tanpa refresh</strong>.
+        </p>
+        <div id="rtdb-status-box" class="hidden rounded-xl p-3 text-xs border"></div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="firebase-node-input" class="block text-xs font-bold text-slate-700">Nama Node Database (Path RTDB)</label>
+            <span class="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">Terpisah / Aman</span>
+          </div>
+          <input type="text" id="firebase-node-input" value="checklist_arsip_ahu" placeholder="checklist_arsip_ahu"
+            class="w-full font-mono text-xs px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="firebase-config-input" class="block text-xs font-bold text-slate-700">Firebase Config JSON (wajib ada databaseURL &amp; projectId)</label>
+          </div>
+          <textarea id="firebase-config-input" rows="7" placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "https://...firebasedatabase.app", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+            class="w-full font-mono text-xs p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="clearFirebaseConfig()" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition">Gunakan Mode Lokal</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeFirebaseModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+            <button type="button" onclick="saveFirebaseConfig()" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Simpan &amp; Hubungkan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Custom Dialog (Ubah Password & Konfirmasi Hapus) -->
+  <div id="custom-dialog-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeCustomDialog()">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="dialog-title" class="text-sm font-bold">Konfirmasi</h3>
+        <button type="button" onclick="closeCustomDialog()" class="p-1 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="dialog-message" class="text-xs text-slate-600 leading-relaxed"></p>
+        <input id="dialog-input" type="text" class="hidden w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCustomDialog()" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">Batal</button>
+          <button type="button" id="dialog-confirm-btn" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[70] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 transition-all max-w-sm">
+    <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+    <span id="toast-msg">Berhasil!</span>
+  </div>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ==================== STATE & HELPERS ====================
+    let usersMap = {
+      admin: {
+        userId: 'admin',
+        name: 'Administrator',
+        nip: 'ADMIN-001',
+        password: 'admin123',
+        role: 'admin',
+        createdAt: '2026-01-01T00:00:00.000Z'
+      }
+    };
+    const DEFAULT_USERS = { ...usersMap };
+    let currentUser = null;
+    let activeLocation = null;
+    let uploadedPhotos = [];
+    let reports = [];
+    let hasSignature = false;
+    let rtdb = null;
+    let rtdbRef = null;
+    let rtdbUsersRef = null;
+    let rtdbNodeName = 'checklist_arsip_ahu';
+    let rtdbTimeoutId = null;
+    let sigCanvas = null;
+    let sigCtx = null;
+    let isDrawing = false;
+    let toastTimer = null;
+    let deferredInstallPrompt = null;
+    let kwhChartInstance = null;
+    let dialogCallback = null;
+
+    const DEFAULT_OOZ_CONFIG = {
+      apiKey: 'AIzaSyBmJnCIFgRoq0OPqIpEjQexn4qDw4fuev0',
+      authDomain: 'ooz-project-25a87.firebaseapp.com',
+      databaseURL: 'https://ooz-project-25a87-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'ooz-project-25a87',
+      storageBucket: 'ooz-project-25a87.firebasestorage.app',
+      messagingSenderId: '',
+      appId: ''
+    };
+
+    function safeCreateIcons() {
+      try {
+        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') lucide.createIcons();
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatNumber(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return '-';
+      return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showConfirmDialog({ title, message, confirmText = 'Ya, Lanjutkan', onConfirm }) {
+      const titleEl = document.getElementById('dialog-title');
+      const msgEl = document.getElementById('dialog-message');
+      const input = document.getElementById('dialog-input');
+      const btn = document.getElementById('dialog-confirm-btn');
+      const modal = document.getElementById('custom-dialog-modal');
+      if (!modal || !btn) { if (onConfirm) onConfirm(); return; }
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      if (input) input.classList.add('hidden');
+      btn.textContent = confirmText;
+      btn.className = 'px-4 py-2 text-xs font-bold text-white rounded-xl bg-rose-600 hover:bg-rose-700';
+      dialogCallback = onConfirm;
+      btn.onclick = () => {
+        const cb = dialogCallback;
+        closeCustomDialog();
+        if (cb) cb();
+      };
+      modal.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    // ==================== AUTO-DETECT SHIFT & WAKTU ====================
+    function getAutoShift(date = new Date()) {
+      const hour = date.getHours();
+      if (hour >= 7 && hour < 15) return 'Pagi (07.00 - 15.00)';
+      if (hour >= 15 && hour < 23) return 'Siang/Sore (15.00 - 23.00)';
+      return 'Malam (23.00 - 07.00)';
+    }
+
+    function getLocalDateTimeValue(date = new Date()) {
+      const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return d.toISOString().slice(0, 16);
+    }
+
+    function updateAutoInfoBanner() {
+      const now = new Date();
+      const shift = getAutoShift(now);
+      const dtDisplay = getLocalDateTimeValue(now).replace('T', ' ');
+      const inspEl = document.getElementById('auto-info-inspector');
+      const nipEl = document.getElementById('auto-info-nip');
+      const shiftEl = document.getElementById('auto-info-shift');
+      const dtEl = document.getElementById('auto-info-datetime');
+
+      if (inspEl) inspEl.textContent = currentUser ? (currentUser.name || currentUser.userId) : '-';
+      if (nipEl) nipEl.textContent = (currentUser && currentUser.nip) ? currentUser.nip : '-';
+      if (shiftEl) shiftEl.textContent = shift;
+      if (dtEl) dtEl.textContent = dtDisplay;
+    }
+
+    // ==================== DATA 6 LOKASI & CHECKLIST TEKNISI ====================
+    const LOCATIONS = [
+      {
+        id: 'AHU-OFFICE', name: 'Gedung Office', icon: 'building',
+        categories: [
+          { title: 'Sistem Kelistrikan & Penerangan', items: ['Panel SDP/MCB kondisi normal, tidak panas & terminal kencang', 'Penerangan ruang kerja & koridor menyala normal', 'Stop kontak, instalasi kabel & grounding aman'] },
+          { title: 'Tata Udara (HVAC)', items: ['AC beroperasi normal (suhu stabil 22-25°C, arus/ampere normal)', 'Pipa drainase & kondensasi AC tidak bocor/tersumbat'] },
+          { title: 'Proteksi Kebakaran & Keamanan', items: ['APAR tersedia, segel utuh & tekanan jarum hijau', 'Smoke detector, lampu darurat & akses panel MCFA normal'] },
+          { title: 'Fasilitas Sipil & Mekanikal', items: ['Engsel, door closer, kunci pintu & jendela berfungsi normal', 'Plafon, dinding & atap bebas rembesan/retak struktural'] }
+        ]
+      },
+      {
+        id: 'AHU-GEDUNG-A', name: 'Gedung A', icon: 'archive',
+        categories: [
+          { title: 'Tata Udara & Kelembaban Ruang Arsip', items: ['Suhu ruang arsip stabil (20-24°C) & kontrol termostat normal', 'Kelembaban (RH) ruang arsip terjaga (45-55%)', 'Dehumidifier / Exhaust fan beroperasi tanpa getaran/suara abnormal'] },
+          { title: 'Sistem Kelistrikan & Mekanikal Rak', items: ['Panel listrik, MCB & penerangan LED normal', 'Mekanisme rel/roda roll o pack berfungsi lancar & tidak macet'] },
+          { title: 'Proteksi Kebakaran (FM-200 / APAR)', items: ['Panel gas suppression / fire alarm status normal (no fault)', 'APAR & detektor asap kondisi siap pakai'] },
+          { title: 'Utilitas & Sipil Teknis', items: ['Atap, dinding & pipa bebas kebocoran/rembesan air', 'Akses pintu, door closer & sistem CCTV area arsip aktif'] }
+        ]
+      },
+      {
+        id: 'AHU-GEDUNG-B', name: 'Gedung B', icon: 'archive',
+        categories: [
+          { title: 'Tata Udara & Kelembaban Ruang Arsip', items: ['Suhu ruang arsip stabil (20-24°C)', 'Kelembaban (RH) ruang arsip terjaga (45-55%)', 'AC presisi / split beroperasi normal tanpa kode error'] },
+          { title: 'Sistem Kelistrikan & Utilitas', items: ['Panel listrik, tegangan & penerangan ruang arsip normal', 'Instalasi kabel & jalur stop kontak aman/tidak overload'] },
+          { title: 'Proteksi Kebakaran & Keamanan', items: ['APAR & komponen hydrant box (nozzle, selang, valve) siap pakai', 'Lampu darurat & mekanisme pintu darurat berfungsi normal'] },
+          { title: 'Sipil Teknis & Drainase', items: ['Plafon, dinding & lantai bebas rembesan air/kerusakan struktural', 'Pipa AC & talang air tidak mengalami kebocoran'] }
+        ]
+      },
+      {
+        id: 'AHU-GEDUNG-C', name: 'Gedung C', icon: 'archive',
+        categories: [
+          { title: 'Tata Udara & Kelembaban Ruang Arsip', items: ['Suhu ruang arsip stabil (20-24°C)', 'Kelembaban (RH) ruang arsip terjaga (45-55%)', 'Kinerja hembusan evaporator & kondisi filter AC (cek teknis)'] },
+          { title: 'Sistem Kelistrikan & Utilitas', items: ['Panel distribusi, grounding & indikator tegangan aman', 'Penerangan jalur lorong arsip berfungsi baik'] },
+          { title: 'Proteksi Kebakaran & Keamanan', items: ['APAR terpasang, tekanan hijau & belum kedaluwarsa', 'Sensor asap & alarm kebakaran status normal'] },
+          { title: 'Sipil Teknis', items: ['Plafon, dinding, partisi & lantai dalam kondisi struktural baik', 'Kusen, engsel & kunci pintu area arsip berfungsi normal'] }
+        ]
+      },
+      {
+        id: 'AHU-EXT', name: 'Area Eksternal', icon: 'trees',
+        categories: [
+          { title: 'Drainase & Plumbing Luar', items: ['Aliran saluran air/drainase lancar & tidak tersumbat (cek teknis)', 'Tutup grill / manhole drainase utuh, kokoh & aman'] },
+          { title: 'Penerangan & Utilitas Luar', items: ['Lampu taman & lampu penerangan', 'Pagar keliling, rel & motor/engsel gerbang kokoh'] },
+          { title: 'Proteksi Kebakaran Luar', items: ['APAR area eksternal / pos jaga terpasang, tersegel & tekanan jarum hijau'] },
+          { title: 'Kelistrikan & Sipil Luar', items: ['Box panel outdoor kedap air & bebas korosi', 'Paving/jalur akses & tiang lampu aman dari kerusakan fisik'] }
+        ]
+      },
+      {
+        id: 'AHU-TOILET', name: 'Toilet Umum', icon: 'droplets',
+        categories: [
+          { title: 'Plumbing & Sanitair Toilet Pria', items: ['Keran air, jet shower, flush kloset & urinoir berfungsi normal (tanpa bocor)', 'Tekanan air bersih stabil & saluran pembuangan floor drain lancar', 'Valve / stop kran & pipa bawah wastafel tidak rembes'] },
+          { title: 'Plumbing & Sanitair Toilet Wanita', items: ['Keran air, jet shower & flush kloset berfungsi normal (tanpa bocor)', 'Tekanan air bersih stabil & saluran pembuangan floor drain lancar', 'Valve / stop kran & pipa bawah wastafel tidak rembes'] },
+          { title: 'Kelistrikan & Ventilasi Toilet', items: ['Lampu penerangan & saklar berfungsi normal', 'Exhaust fan beroperasi normal (putaran & suara wajar)', 'Engsel, kunci & door closer pintu bilik berfungsi normal'] }
+        ]
+      }
+    ];
+
+    // ==================== STATE & DEFAULT ADMIN ====================
+    activeLocation = LOCATIONS[0];
+
+    // ==================== INITIALIZATION (ANTI-STUCK) ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      try { initSplashScreen(); } catch (_) {}
+      try { activeLocation = LOCATIONS[0]; } catch (_) {}
+      try { loadLocalUsers(); } catch (_) {}
+      try { initDateTime(); } catch (_) {}
+      try { renderQuickScanButtons(); } catch (_) {}
+      try { populateFilterLocations(); } catch (_) {}
+      try { renderChecklistForm(); } catch (_) {}
+      try { renderPhotoPreviews(); } catch (_) {}
+      try { initSignaturePad(); } catch (_) {}
+      try { initFirebaseOrLocal(); } catch (_) {}
+      try { setupPWAManifest(); } catch (_) {}
+      try { registerPWAServiceWorker(); } catch (_) {}
+      safeCreateIcons();
+    });
+
+    function initSplashScreen() {
+      const splash = document.getElementById('splash-screen');
+      if (!splash) {
+        try { checkLoginState(); } catch (_) {}
+        return;
+      }
+      setTimeout(() => {
+        try {
+          splash.classList.add('splash-fade-out');
+          setTimeout(() => {
+            try { splash.remove(); } catch (_) {}
+            try { checkLoginState(); } catch (_) {}
+          }, 320);
+        } catch (_) {
+          splash.style.display = 'none';
+          try { checkLoginState(); } catch (_) {}
+        }
+      }, 3000);
+    }
+
+    // ==================== MULTI-USER AUTH & MANAGEMENT ====================
+    function sanitizeUserId(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    }
+
+    function loadLocalUsers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ahu_users_map') || 'null');
+        if (saved && typeof saved === 'object' && Object.keys(saved).length > 0) {
+          usersMap = saved;
+        } else {
+          usersMap = { ...DEFAULT_USERS };
+        }
+      } catch (_) {
+        usersMap = { ...DEFAULT_USERS };
+      }
+      if (!usersMap.admin) {
+        usersMap.admin = { ...DEFAULT_USERS.admin };
+      }
+      updateUsersUI();
+    }
+
+    function saveLocalUsers() {
+      try { localStorage.setItem('ahu_users_map', JSON.stringify(usersMap)); } catch (_) {}
+      updateUsersUI();
+    }
+
+    function getSavedSessionUser() {
+      try {
+        const raw = localStorage.getItem('ahu_current_user') || sessionStorage.getItem('ahu_current_user');
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function checkLoginState() {
+      const sessionUser = getSavedSessionUser();
+      const loginScreen = document.getElementById('login-screen');
+      if (!loginScreen) return;
+
+      if (sessionUser && sessionUser.userId) {
+        currentUser = sessionUser;
+        applyCurrentUserToUI();
+        loginScreen.classList.add('hidden');
+      } else {
+        currentUser = null;
+        applyCurrentUserToUI();
+        loginScreen.classList.remove('hidden');
+        const input = document.getElementById('login-userid-input');
+        if (input) setTimeout(() => input.focus(), 100);
+        safeCreateIcons();
+      }
+    }
+
+    function applyCurrentUserToUI() {
+      const pill = document.getElementById('active-user-pill');
+      const label = document.getElementById('active-user-label');
+      const tabUsers = document.getElementById('tab-users');
+
+      if (currentUser) {
+        if (pill) { pill.classList.remove('hidden'); pill.classList.add('sm:flex'); }
+        if (label) {
+          label.textContent = `${currentUser.name || currentUser.userId} (${currentUser.role === 'admin' ? 'Admin' : 'Petugas'})`;
+        }
+        if (tabUsers) {
+          tabUsers.classList.toggle('hidden', currentUser.role !== 'admin');
+        }
+      } else {
+        if (pill) pill.classList.add('hidden');
+        if (tabUsers) tabUsers.classList.add('hidden');
+      }
+      updateAutoInfoBanner();
+      safeCreateIcons();
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const userIdInput = document.getElementById('login-userid-input');
+      const passInput = document.getElementById('login-password-input');
+      const errEl = document.getElementById('login-error-msg');
+      const remember = document.getElementById('login-remember')?.checked;
+
+      const userId = sanitizeUserId(userIdInput?.value || '');
+      const password = passInput?.value || '';
+      const user = usersMap[userId];
+
+      if (user && String(user.password) === String(password)) {
+        if (errEl) errEl.classList.add('hidden');
+        currentUser = {
+          userId: user.userId,
+          name: user.name,
+          nip: user.nip || '',
+          role: user.role || 'petugas'
+        };
+        try {
+          if (remember) localStorage.setItem('ahu_current_user', JSON.stringify(currentUser));
+          else sessionStorage.setItem('ahu_current_user', JSON.stringify(currentUser));
+        } catch (_) {}
+
+        applyCurrentUserToUI();
+        document.getElementById('login-screen')?.classList.add('hidden');
+        if (userIdInput) userIdInput.value = '';
+        if (passInput) passInput.value = '';
+        showToast(`Selamat bertugas, ${currentUser.name}!`);
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        if (passInput) {
+          passInput.value = '';
+          passInput.focus();
+        }
+      }
+    }
+
+    function toggleLoginPasswordVisibility() {
+      const input = document.getElementById('login-password-input');
+      const icon = document.getElementById('login-eye-icon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      safeCreateIcons();
+    }
+
+    function logoutApp() {
+      try {
+        localStorage.removeItem('ahu_current_user');
+        sessionStorage.removeItem('ahu_current_user');
+      } catch (_) {}
+      currentUser = null;
+      applyCurrentUserToUI();
+      switchTab('form');
+      const loginScreen = document.getElementById('login-screen');
+      if (loginScreen) {
+        loginScreen.classList.remove('hidden');
+        const input = document.getElementById('login-userid-input');
+        if (input) { input.value = ''; input.focus(); }
+      }
+      showToast('Anda telah keluar dari akun.');
+    }
+
+    async function handleSaveUser(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'admin') {
+        showToast('Hanya Administrator yang dapat mengelola user.', true);
+        return;
+      }
+
+      const rawId = document.getElementById('new-userid')?.value || '';
+      const userId = sanitizeUserId(rawId);
+      const name = (document.getElementById('new-fullname')?.value || '').trim();
+      const nip = (document.getElementById('new-nip')?.value || '').trim();
+      const password = (document.getElementById('new-password')?.value || '').trim();
+      const role = document.getElementById('new-role')?.value === 'admin' ? 'admin' : 'petugas';
+
+      if (!userId || !name || !password) {
+        showToast('User ID, Nama Lengkap, dan Password wajib diisi.', true);
+        return;
+      }
+
+      const newUser = {
+        userId, name, nip, password, role,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        if (rtdb && rtdbUsersRef) {
+          await rtdbUsersRef.child(userId).set(newUser);
+        }
+        usersMap[userId] = newUser;
+        saveLocalUsers();
+        document.getElementById('add-user-form')?.reset();
+        showToast(`User "${userId}" berhasil disimpan.`);
+      } catch (err) {
+        showToast('Gagal menyimpan user: ' + (err.message || err), true);
+      }
+    }
+
+    function resetUserPassword(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const target = usersMap[userId];
+      if (!target) return;
+      showPromptDialog({
+        title: 'Ubah Password User',
+        message: `Masukkan password baru untuk "${userId}" (${target.name}):`,
+        defaultValue: target.password,
+        confirmText: 'Simpan Password',
+        onConfirm: async (newPass) => {
+          const trimmed = String(newPass || '').trim();
+          if (!trimmed) { showToast('Password tidak boleh kosong.', true); return; }
+          target.password = trimmed;
+          try {
+            if (rtdb && rtdbUsersRef) await rtdbUsersRef.child(userId).update({ password: trimmed });
+            saveLocalUsers();
+            showToast(`Password untuk "${userId}" berhasil diubah.`);
+          } catch (err) {
+            showToast('Gagal mengubah password: ' + (err.message || err), true);
+          }
+        }
+      });
+    }
+
+    function deleteUser(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      if (userId === 'admin') { showToast('Akun utama "admin" tidak dapat dihapus.', true); return; }
+      if (userId === currentUser.userId) { showToast('Anda tidak dapat menghapus akun yang sedang dipakai.', true); return; }
+
+      showConfirmDialog({
+        title: 'Hapus Akun User',
+        message: `Apakah Anda yakin ingin menghapus akun "${userId}" secara permanen?`,
+        confirmText: 'Ya, Hapus',
+        onConfirm: async () => {
+          try {
+            if (rtdb && rtdbUsersRef) await rtdbUsersRef.child(userId).remove();
+            delete usersMap[userId];
+            saveLocalUsers();
+            showToast(`User "${userId}" telah dihapus.`);
+          } catch (err) {
+            showToast('Gagal menghapus user: ' + (err.message || err), true);
+          }
+        }
+      });
+    }
+
+    function updateUsersUI() {
+      const list = Object.values(usersMap).sort((a, b) => {
+        if (a.role !== b.role) return a.role === 'admin' ? -1 : 1;
+        return String(a.userId).localeCompare(String(b.userId));
+      });
+
+      const badge = document.getElementById('badge-users-count');
+      if (badge) badge.textContent = list.length;
+
+      const tbody = document.getElementById('users-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = list.map(u => {
+        const isAdmin = u.role === 'admin';
+        const roleBadge = isAdmin
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Admin</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Petugas</span>';
+        const canDelete = u.userId !== 'admin' && (!currentUser || u.userId !== currentUser.userId);
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 font-mono text-xs font-bold text-slate-900">${escapeHtml(u.userId)}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-800">${escapeHtml(u.name)}</td>
+            <td class="px-4 py-3 text-xs text-slate-500">${escapeHtml(u.nip || '-')}</td>
+            <td class="px-4 py-3">${roleBadge}</td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-600">${escapeHtml(u.password)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="resetUserPassword('${escapeHtml(u.userId)}')" class="px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 rounded-lg transition">Ubah Pass</button>
+              ${canDelete ? `<button type="button" onclick="deleteUser('${escapeHtml(u.userId)}')" class="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">Hapus</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== TABS ====================
+    function switchTab(tab) {
+      if (tab === 'users' && (!currentUser || currentUser.role !== 'admin')) {
+        showToast('Akses ditolak. Khusus Administrator.', true);
+        return;
+      }
+      ['form', 'history', 'users'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          if (t === tab) {
+            btn.classList.add('border-amber-400', 'text-amber-300');
+            btn.classList.remove('border-transparent', 'text-slate-300');
+          } else {
+            btn.classList.remove('border-amber-400', 'text-amber-300');
+            btn.classList.add('border-transparent', 'text-slate-300');
+          }
+        }
+      });
+      if (tab === 'form') renderKwhDailyChart();
+      if (tab === 'history') renderHistory();
+      if (tab === 'users') updateUsersUI();
+      safeCreateIcons();
+    }
+
+    // ==================== QUICK SELECT LOKASI ====================
+    function renderQuickScanButtons() {
+      const grid = document.getElementById('quick-scan-grid');
+      if (!grid || !activeLocation) return;
+      grid.innerHTML = LOCATIONS.map(loc => {
+        const isActive = loc.id === activeLocation.id;
+        return `
+          <button type="button" onclick="selectLocation('${loc.id}')"
+            class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-center transition
+            ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-md' : 'bg-slate-50 hover:bg-blue-50 text-slate-700 border-slate-200 hover:border-blue-300'}">
+            <i data-lucide="${loc.icon}" class="w-5 h-5"></i>
+            <span class="text-xs font-bold leading-tight">${escapeHtml(loc.name)}</span>
+          </button>
+        `;
+      }).join('');
+      safeCreateIcons();
+    }
+
+    function selectLocation(id) {
+      const found = LOCATIONS.find(l => l.id === id);
+      if (!found) return;
+      activeLocation = found;
+      renderQuickScanButtons();
+      renderChecklistForm();
+      showToast(`Lokasi dipilih: ${found.name}`);
+    }
+
+    // ==================== KWH CALCULATOR ====================
+    function calculateTotalKwh() {
+      const lwbpVal = parseFloat(document.getElementById('input-kwh-lwbp')?.value) || 0;
+      const wbpVal = parseFloat(document.getElementById('input-kwh-wbp')?.value) || 0;
+      const totalEl = document.getElementById('input-kwh-total');
+      if (totalEl) totalEl.value = (lwbpVal + wbpVal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function submitKwhOnly() {
+      const lwbpInput = document.getElementById('input-kwh-lwbp');
+      const wbpInput = document.getElementById('input-kwh-wbp');
+      const totalInput = document.getElementById('input-kwh-total');
+      const lwbpRaw = (lwbpInput?.value || '').trim();
+      const wbpRaw = (wbpInput?.value || '').trim();
+
+      if (lwbpRaw === '' && wbpRaw === '') {
+        showToast('Mohon isi angka kWh LWBP atau WBP terlebih dahulu.', true);
+        return;
+      }
+
+      const now = new Date();
+      const kwhLwbp = lwbpRaw !== '' ? parseFloat(lwbpRaw) : 0;
+      const kwhWbp = wbpRaw !== '' ? parseFloat(wbpRaw) : 0;
+      const kwhTotal = kwhLwbp + kwhWbp;
+      const inspector = currentUser ? (currentUser.name || currentUser.userId) : 'Petugas Beranda';
+      const nip = (currentUser && currentUser.nip) ? currentUser.nip : '';
+      const shift = getAutoShift(now);
+      const datetime = getLocalDateTimeValue(now);
+
+      const report = {
+        id: 'KWH-' + Date.now(),
+        locationId: 'AHU-KWH',
+        locationName: 'kWh Meter (Beranda)',
+        inspector, nip, shift, datetime, kwhLwbp, kwhWbp, kwhTotal,
+        generalNotes: `Pencatatan kWh Meter - LWBP: ${formatNumber(kwhLwbp)} kWh, WBP: ${formatNumber(kwhWbp)} kWh, Total: ${formatNumber(kwhTotal)} kWh`,
+        overallStatus: 'Normal',
+        items: [], photos: [], signature: '',
+        createdBy: currentUser?.userId || '',
+        createdAt: now.toISOString()
+      };
+
+      const btn = document.getElementById('btn-save-kwh');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+      try {
+        if (rtdb && rtdbRef) {
+          await rtdbRef.child(report.id).set(report);
+          showToast('Catatan kWh berhasil disimpan & disinkronkan ke RTDB!');
+        } else {
+          reports.unshift(report);
+          try { localStorage.setItem('ahu_checklist_reports', JSON.stringify(reports)); } catch (_) {}
+          updateCounts();
+          showToast('Catatan kWh berhasil disimpan di perangkat (Mode Lokal)!');
+        }
+        if (lwbpInput) lwbpInput.value = '';
+        if (wbpInput) wbpInput.value = '';
+        if (totalInput) totalInput.value = '0.00';
+      } catch (err) {
+        showToast('Gagal menyimpan catatan kWh: ' + (err.message || err), true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Simpan Catatan kWh`;
+          safeCreateIcons();
+        }
+      }
+    }
+
+    // ==================== GRAFIK PEMAKAIAN KWH HARIAN ====================
+    function renderKwhDailyChart() {
+      const canvas = document.getElementById('kwh-daily-chart');
+      const emptyEl = document.getElementById('kwh-chart-empty');
+      const rangeDays = parseInt(document.getElementById('kwh-chart-range')?.value || '7', 10);
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const avgEl = document.getElementById('kwh-stat-avg');
+      const maxEl = document.getElementById('kwh-stat-max');
+      const lastEl = document.getElementById('kwh-stat-last');
+
+      const kwhReports = reports
+        .filter(r => r.kwhTotal !== '' && r.kwhTotal !== undefined && r.kwhTotal !== null && !isNaN(parseFloat(r.kwhTotal)))
+        .sort((a, b) => new Date(a.datetime || a.createdAt || 0) - new Date(b.datetime || b.createdAt || 0));
+
+      const dailyStandMap = {};
+      kwhReports.forEach(r => {
+        const dateKey = String(r.datetime || r.createdAt || '').slice(0, 10);
+        if (!dateKey) return;
+        dailyStandMap[dateKey] = {
+          lwbp: parseFloat(r.kwhLwbp) || 0,
+          wbp: parseFloat(r.kwhWbp) || 0,
+          total: parseFloat(r.kwhTotal) || 0
+        };
+      });
+
+      const allDates = Object.keys(dailyStandMap).sort();
+
+      if (allDates.length < 2) {
+        if (emptyEl) {
+          emptyEl.classList.remove('hidden');
+          const p = emptyEl.querySelector('p');
+          if (p) {
+            p.textContent = allDates.length === 1
+              ? 'Stand awal tercatat. Input minimal 2 hari berbeda untuk melihat grafik pemakaian harian.'
+              : 'Belum ada data pencatatan kWh meter.';
+          }
+        }
+        if (kwhChartInstance) { kwhChartInstance.destroy(); kwhChartInstance = null; }
+        if (avgEl) avgEl.textContent = '0.00 kWh';
+        if (maxEl) maxEl.textContent = '0.00 kWh';
+        if (lastEl) lastEl.textContent = '0.00 kWh';
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      const usageList = [];
+      for (let i = 1; i < allDates.length; i++) {
+        const prev = dailyStandMap[allDates[i - 1]];
+        const curr = dailyStandMap[allDates[i]];
+        usageList.push({
+          date: allDates[i],
+          lwbp: Math.max(0, curr.lwbp - prev.lwbp),
+          wbp: Math.max(0, curr.wbp - prev.wbp),
+          total: Math.max(0, curr.total - prev.total)
+        });
+      }
+
+      const selected = usageList.slice(-rangeDays);
+      const labels = selected.map(item => {
+        const parts = item.date.split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}` : item.date;
+      });
+      const lwbpData = selected.map(item => item.lwbp);
+      const wbpData = selected.map(item => item.wbp);
+      const totals = selected.map(item => item.total);
+
+      const sum = totals.reduce((a, b) => a + b, 0);
+      const avg = totals.length ? sum / totals.length : 0;
+      const max = totals.length ? Math.max(...totals) : 0;
+      const last = totals.length ? totals[totals.length - 1] : 0;
+
+      if (avgEl) avgEl.textContent = `${formatNumber(avg)} kWh`;
+      if (maxEl) maxEl.textContent = `${formatNumber(max)} kWh`;
+      if (lastEl) lastEl.textContent = `${formatNumber(last)} kWh`;
+
+      if (kwhChartInstance) kwhChartInstance.destroy();
+
+      kwhChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Pakai LWBP (kWh)', data: lwbpData, backgroundColor: 'rgba(37, 99, 235, 0.85)', borderRadius: 6 },
+            { label: 'Pakai WBP (kWh)', data: wbpData, backgroundColor: 'rgba(245, 158, 11, 0.9)', borderRadius: 6 },
+            { label: 'Total Pemakaian (kWh)', data: totals, type: 'line', borderColor: '#0f172a', backgroundColor: '#0f172a', borderWidth: 2, pointRadius: 4, tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.parsed.y)} kWh` } }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+            x: { ticks: { font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    // ==================== FORM CHECKLIST ====================
+    function renderChecklistForm() {
+      const titleEl = document.getElementById('active-location-title');
+      const codeEl = document.getElementById('active-location-code');
+      if (!activeLocation) activeLocation = LOCATIONS[0];
+      if (titleEl) titleEl.textContent = activeLocation.name;
+      if (codeEl) codeEl.textContent = `Kode Lokasi: ${activeLocation.id}`;
+
+      const container = document.getElementById('checklist-items-container');
+      if (!container) return;
+      let itemIndex = 0;
+
+      container.innerHTML = activeLocation.categories.map(cat => {
+        const rows = cat.items.map(item => {
+          const idx = itemIndex++;
+          const safeItem = escapeHtml(item).replace(/'/g, '&#39;');
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5" data-item-row="${idx}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-slate-800">${escapeHtml(item)}</span>
+                <div class="flex flex-wrap gap-1.5 shrink-0">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="status-${idx}" value="Normal" checked onchange="toggleIssueBox(${idx})" class="peer hidden" />
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition inline-block">Normal</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="status-${idx}" value="Perlu Perhatian" onchange="toggleIssueBox(${idx})" class="peer hidden" />
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition inline-block">Perhatian</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="status-${idx}" value="Rusak/Temuan" onchange="toggleIssueBox(${idx})" class="peer hidden" />
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition inline-block">Rusak/Temuan</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="status-${idx}" value="N/A" onchange="toggleIssueBox(${idx})" class="peer hidden" />
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-600 peer-checked:bg-slate-600 peer-checked:text-white peer-checked:border-slate-600 transition inline-block">N/A</span>
+                  </label>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="note-${idx}" placeholder="Catatan item (opsional)"
+                  class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-blue-400" />
+                <label id="quick-photo-${idx}" class="hidden cursor-pointer flex items-center justify-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-lg transition shrink-0">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i> Lampirkan Bukti Foto
+                  <input type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, '${safeItem}')" class="hidden" />
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 border-b border-blue-100 pb-1.5">${escapeHtml(cat.title)}</h4>
+            <div class="space-y-2.5">${rows}</div>
+          </div>
+        `;
+      }).join('');
+      safeCreateIcons();
+    }
+
+    function toggleIssueBox(idx) {
+      const checked = document.querySelector(`input[name="status-${idx}"]:checked`)?.value;
+      const photoBtn = document.getElementById(`quick-photo-${idx}`);
+      if (!photoBtn) return;
+      photoBtn.classList.toggle('hidden', checked === 'Normal' || checked === 'N/A');
+    }
+
+    function markAllNormal() {
+      document.querySelectorAll('input[type="radio"][value="Normal"]').forEach(r => {
+        r.checked = true; r.dispatchEvent(new Event('change'));
+      });
+      showToast('Semua item ditandai Normal.');
+    }
+
+    // ==================== FOTO & KOMPRESI ====================
+    function handlePhotoUpload(event, itemRef = 'Umum') {
+      const files = Array.from(event.target?.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        compressImage(file, 900, 0.7).then(dataUrl => {
+          uploadedPhotos.push({
+            id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            dataUrl, caption: itemRef !== 'Umum' ? `Temuan: ${itemRef}` : '', itemRef
+          });
+          renderPhotoPreviews();
+        });
+      });
+      if (event.target) event.target.value = '';
+    }
+
+    function compressImage(file, maxWidth = 900, quality = 0.7) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreviews() {
+      const grid = document.getElementById('photo-preview-grid');
+      if (!grid) return;
+      if (!uploadedPhotos.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-6 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs text-slate-400">Belum ada foto terlampir.</div>`;
+        return;
+      }
+      grid.innerHTML = uploadedPhotos.map((p, i) => `
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col">
+          <div class="relative h-28 bg-slate-100">
+            <img src="${p.dataUrl}" alt="Foto ${i + 1}" onclick="openLightboxByIndex('upload', ${i})" class="w-full h-full object-cover cursor-pointer" />
+            <button type="button" onclick="removePhoto(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 bg-rose-600 text-white rounded-full flex items-center justify-center shadow hover:bg-rose-700"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <input type="text" value="${escapeHtml(p.caption)}" oninput="uploadedPhotos[${i}].caption = this.value" placeholder="Keterangan foto..." class="px-2.5 py-1.5 text-[11px] border-t border-slate-100 outline-none focus:bg-blue-50" />
+        </div>
+      `).join('');
+      safeCreateIcons();
+    }
+
+    function removePhoto(idx) { uploadedPhotos.splice(idx, 1); renderPhotoPreviews(); }
+
+    // ==================== SIGNATURE PAD ====================
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signature-canvas');
+      if (!sigCanvas) return;
+      sigCtx = sigCanvas.getContext('2d');
+      sigCtx.lineWidth = 2.5; sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round'; sigCtx.strokeStyle = '#0f172a';
+
+      const getPos = (e) => {
+        const rect = sigCanvas.getBoundingClientRect();
+        const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        const cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (cx - rect.left) * (sigCanvas.width / (rect.width || 1)),
+          y: (cy - rect.top) * (sigCanvas.height / (rect.height || 1))
+        };
+      };
+      const start = (e) => {
+        isDrawing = true; hasSignature = true;
+        document.getElementById('sig-placeholder')?.classList.add('hidden');
+        const pos = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(pos.x, pos.y);
+      };
+      const draw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e); sigCtx.lineTo(pos.x, pos.y); sigCtx.stroke();
+      };
+      const end = () => { isDrawing = false; };
+
+      sigCanvas.addEventListener('mousedown', start);
+      sigCanvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', end);
+      sigCanvas.addEventListener('touchstart', start, { passive: false });
+      sigCanvas.addEventListener('touchmove', draw, { passive: false });
+      sigCanvas.addEventListener('touchend', end);
+    }
+
+    function clearSignature() {
+      if (!sigCtx || !sigCanvas) return;
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasSignature = false;
+      document.getElementById('sig-placeholder')?.classList.remove('hidden');
+    }
+
+    // ==================== SUBMIT & RESET LAPORAN ====================
+    async function submitReport(e) {
+      e.preventDefault();
+      if (!currentUser) { showToast('Sesi login tidak ditemukan. Silakan login kembali.', true); return; }
+      if (!hasSignature) { showToast('Mohon bubuhkan tanda tangan digital terlebih dahulu.', true); return; }
+
+      const now = new Date();
+      const inspector = currentUser.name || currentUser.userId;
+      const nip = currentUser.nip || '';
+      const shift = getAutoShift(now);
+      const datetime = getLocalDateTimeValue(now);
+
+      const items = [];
+      let idx = 0;
+      let overallStatus = 'Normal';
+      activeLocation.categories.forEach(cat => {
+        cat.items.forEach(label => {
+          const checked = document.querySelector(`input[name="status-${idx}"]:checked`);
+          const status = checked ? checked.value : 'Normal';
+          const note = document.getElementById(`note-${idx}`)?.value.trim() || '';
+          if (status === 'Rusak/Temuan') overallStatus = 'Rusak/Temuan';
+          else if (status === 'Perlu Perhatian' && overallStatus !== 'Rusak/Temuan') overallStatus = 'Perlu Perhatian';
+          items.push({ category: cat.title, label, status, note });
+          idx++;
+        });
+      });
+
+      const report = {
+        id: 'RPT-' + Date.now(),
+        locationId: activeLocation.id,
+        locationName: activeLocation.name,
+        inspector, nip, shift, datetime,
+        kwhLwbp: '', kwhWbp: '', kwhTotal: '',
+        generalNotes: document.getElementById('input-general-notes')?.value.trim() || '',
+        overallStatus, items,
+        photos: [...uploadedPhotos],
+        signature: sigCanvas ? sigCanvas.toDataURL('image/png') : '',
+        createdBy: currentUser?.userId || '',
+        createdAt: now.toISOString()
+      };
+
+      const btn = document.getElementById('btn-submit');
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+      try {
+        if (rtdb && rtdbRef) {
+          await rtdbRef.child(report.id).set(report);
+          showToast('Laporan tersimpan & disinkronkan ke RTDB (Online)!');
+        } else {
+          reports.unshift(report);
+          try { localStorage.setItem('ahu_checklist_reports', JSON.stringify(reports)); } catch (_) {}
+          updateCounts();
+          showToast('Laporan tersimpan di perangkat (Mode Lokal)!');
+        }
+        resetForm();
+        switchTab('history');
+      } catch (err) {
+        showToast('Gagal menyimpan laporan: ' + (err.message || err), true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Simpan &amp; Kirim Laporan`;
+          safeCreateIcons();
+        }
+      }
+    }
+
+    function resetForm() {
+      const notesEl = document.getElementById('input-general-notes');
+      if (notesEl) notesEl.value = '';
+      uploadedPhotos = [];
+      renderPhotoPreviews();
+      clearSignature();
+      updateAutoInfoBanner();
+      renderChecklistForm();
+    }
+
+    // ==================== FIREBASE RTDB & LOCALSTORAGE ====================
+    function setConnectionStatus(mode, label, detailMsg = '') {
+      const badge = document.getElementById('conn-badge');
+      const dot = document.getElementById('conn-dot');
+      const text = document.getElementById('conn-text');
+      const statusBox = document.getElementById('rtdb-status-box');
+      const usersSyncHint = document.getElementById('users-sync-hint');
+
+      if (mode === 'online') {
+        if (badge) badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (usersSyncHint) usersSyncHint.textContent = 'Online (Sinkron RTDB)';
+      } else if (mode === 'connecting') {
+        if (badge) badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+      } else {
+        if (badge) badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (usersSyncHint) usersSyncHint.textContent = 'Mode Lokal';
+      }
+      if (text) text.textContent = label;
+      if (statusBox) {
+        if (detailMsg) {
+          statusBox.classList.remove('hidden');
+          statusBox.className = mode === 'online'
+            ? 'rounded-xl p-3 text-xs border bg-emerald-50 text-emerald-800 border-emerald-200'
+            : (mode === 'connecting'
+              ? 'rounded-xl p-3 text-xs border bg-sky-50 text-sky-800 border-sky-200'
+              : 'rounded-xl p-3 text-xs border bg-rose-50 text-rose-800 border-rose-200');
+          statusBox.textContent = detailMsg;
+        } else {
+          statusBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function loadLocalReports() {
+      try {
+        reports = JSON.parse(localStorage.getItem('ahu_checklist_reports') || '[]');
+        if (!Array.isArray(reports)) reports = [];
+      } catch (_) { reports = []; }
+      updateCounts();
+    }
+
+    function initFirebaseOrLocal() {
+      const savedConfig = localStorage.getItem('ahu_firebase_config');
+      const savedNode = localStorage.getItem('ahu_rtdb_node');
+      rtdbNodeName = (savedNode && savedNode.trim()) ? savedNode.trim().replace(/[^a-zA-Z0-9_\-\/]/g, '') : 'checklist_arsip_ahu';
+
+      if (rtdbTimeoutId) { clearTimeout(rtdbTimeoutId); rtdbTimeoutId = null; }
+
+      let config = null;
+      if (savedConfig) {
+        try { config = JSON.parse(savedConfig); } catch (_) {}
+      } else if (
+        DEFAULT_OOZ_CONFIG.databaseURL &&
+        DEFAULT_OOZ_CONFIG.projectId &&
+        DEFAULT_OOZ_CONFIG.apiKey
+      ) {
+        config = DEFAULT_OOZ_CONFIG;
+      }
+
+      if (config && typeof firebase !== 'undefined') {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(config);
+
+          rtdb = firebase.database();
+          rtdbRef = rtdb.ref(rtdbNodeName);
+          rtdbUsersRef = rtdb.ref(`${rtdbNodeName}_users`);
+          setConnectionStatus('connecting', 'Menghubungkan...', `Mencoba terhubung ke RTDB node "${rtdbNodeName}"...`);
+
+          let settled = false;
+          rtdbTimeoutId = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              setConnectionStatus('offline', 'Lokal / Offline', 'Timeout 8 detik saat menghubungi RTDB. Sementara menggunakan data lokal.');
+              loadLocalReports();
+            }
+          }, 8000);
+
+          rtdbUsersRef.on('value', (snap) => {
+            const val = snap.val();
+            if (val && typeof val === 'object' && Object.keys(val).length > 0) {
+              usersMap = val;
+              if (!usersMap.admin) {
+                usersMap.admin = { ...DEFAULT_USERS.admin };
+                rtdbUsersRef.child('admin').set(usersMap.admin).catch(() => {});
+              }
+              saveLocalUsers();
+            } else {
+              rtdbUsersRef.set(DEFAULT_USERS).catch(() => {});
+              usersMap = { ...DEFAULT_USERS };
+              saveLocalUsers();
+            }
+          }, () => {});
+
+          rtdbRef.on('value', (snapshot) => {
+            if (!settled) { settled = true; clearTimeout(rtdbTimeoutId); rtdbTimeoutId = null; }
+            const dataObj = snapshot.val();
+            if (dataObj && typeof dataObj === 'object') {
+              reports = Object.values(dataObj).sort((a, b) => new Date(b.createdAt || b.datetime || 0) - new Date(a.createdAt || a.datetime || 0));
+            } else {
+              reports = [];
+            }
+            try { localStorage.setItem('ahu_checklist_reports', JSON.stringify(reports)); } catch (_) {}
+            setConnectionStatus('online', 'Online / Real-Time RTDB', `Terhubung ke node "${rtdbNodeName}" (${reports.length} laporan).`);
+            updateCounts();
+            if (!document.getElementById('view-history')?.classList.contains('hidden')) renderHistory();
+          }, (error) => {
+            if (!settled) { settled = true; clearTimeout(rtdbTimeoutId); rtdbTimeoutId = null; }
+            rtdb = null; rtdbRef = null; rtdbUsersRef = null;
+            setConnectionStatus('offline', 'Lokal / Offline', `Gagal membaca RTDB: ${error?.message || 'Akses ditolak'}`);
+            loadLocalReports();
+          });
+          return;
+        } catch (err) {
+          setConnectionStatus('offline', 'Lokal / Offline', 'Konfigurasi RTDB tidak valid: ' + (err.message || err));
+        }
+      } else {
+        setConnectionStatus('offline', 'Lokal (Siap Online)');
+      }
+
+      rtdb = null; rtdbRef = null; rtdbUsersRef = null;
+      loadLocalReports();
+    }
+
+    function openFirebaseModal() {
+      const cfgEl = document.getElementById('firebase-config-input');
+      const nodeEl = document.getElementById('firebase-node-input');
+      if (cfgEl) cfgEl.value = localStorage.getItem('ahu_firebase_config') || '';
+      if (nodeEl) nodeEl.value = localStorage.getItem('ahu_rtdb_node') || 'checklist_arsip_ahu';
+      document.getElementById('firebase-modal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+    function closeFirebaseModal() { document.getElementById('firebase-modal')?.classList.add('hidden'); }
+    function saveFirebaseConfig() {
+      const raw = (document.getElementById('firebase-config-input')?.value || '').trim();
+      const rawNode = (document.getElementById('firebase-node-input')?.value || 'checklist_arsip_ahu').trim();
+      const cleanNode = rawNode.replace(/[^a-zA-Z0-9_\-\/]/g, '') || 'checklist_arsip_ahu';
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.projectId || !parsed.databaseURL) throw new Error('Field projectId dan databaseURL wajib ada.');
+        localStorage.setItem('ahu_firebase_config', JSON.stringify(parsed));
+        localStorage.setItem('ahu_rtdb_node', cleanNode);
+        closeFirebaseModal();
+        location.reload();
+      } catch (err) { showToast('JSON Firebase RTDB tidak valid: ' + err.message, true); }
+    }
+    function clearFirebaseConfig() {
+      localStorage.removeItem('ahu_firebase_config');
+      localStorage.removeItem('ahu_rtdb_node');
+      closeFirebaseModal();
+      location.reload();
+    }
+
+    // ==================== RIWAYAT, STATISTIK & DETAIL ====================
+    function populateFilterLocations() {
+      const sel = document.getElementById('filter-location');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">Semua Lokasi (6)</option>';
+      LOCATIONS.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.id; opt.textContent = l.name; sel.appendChild(opt);
+      });
+    }
+
+    function updateCounts() {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('badge-count', reports.length);
+      set('stat-total', reports.length);
+      set('stat-normal', reports.filter(r => r.overallStatus === 'Normal').length);
+      set('stat-warning', reports.filter(r => r.overallStatus === 'Perlu Perhatian').length);
+      set('stat-issue', reports.filter(r => r.overallStatus === 'Rusak/Temuan').length);
+      try { renderKwhDailyChart(); } catch (_) {}
+    }
+
+    function getFilteredReports() {
+      const q = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+      const loc = document.getElementById('filter-location')?.value || '';
+      const status = document.getElementById('filter-status')?.value || '';
+      return reports.filter(r => {
+        const matchQ = !q || (r.inspector || '').toLowerCase().includes(q) || (r.locationName || '').toLowerCase().includes(q) || (r.generalNotes || '').toLowerCase().includes(q);
+        return matchQ && (!loc || r.locationId === loc) && (!status || r.overallStatus === status);
+      });
+    }
+
+    function canDeleteReport(report) {
+      return Boolean(
+        currentUser &&
+        report &&
+        (currentUser.role === 'admin' || (report.createdBy && report.createdBy === currentUser.userId))
+      );
+    }
+
+    function renderHistory() {
+      updateCounts();
+      const list = getFilteredReports();
+      const tbody = document.getElementById('history-tbody');
+      const empty = document.getElementById('history-empty');
+      if (!tbody || !empty) return;
+      if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      tbody.innerHTML = list.map(r => {
+        const dt = r.datetime ? String(r.datetime).replace('T', ' ') : '-';
+        let badgeCls = 'bg-emerald-100 text-emerald-700';
+        if (r.overallStatus === 'Perlu Perhatian') badgeCls = 'bg-amber-100 text-amber-700';
+        else if (r.overallStatus === 'Rusak/Temuan') badgeCls = 'bg-rose-100 text-rose-700';
+        const kwhDisplay = (r.kwhTotal !== '' && r.kwhTotal !== undefined && r.kwhTotal !== null)
+          ? `${formatNumber(r.kwhTotal)} <span class="text-[10px] font-normal text-slate-400">kWh</span>`
+          : '<span class="text-slate-300">-</span>';
+        const allowDelete = canDeleteReport(r);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(dt)}</td>
+            <td class="px-4 py-3"><p class="font-bold text-slate-900">${escapeHtml(r.locationName)}</p><p class="text-[11px] text-slate-400">${escapeHtml(r.locationId)}</p></td>
+            <td class="px-4 py-3"><p class="font-semibold text-slate-800">${escapeHtml(r.inspector)}</p><p class="text-[11px] text-slate-500">${escapeHtml(r.shift)}</p></td>
+            <td class="px-4 py-3 text-right font-semibold text-blue-800 whitespace-nowrap text-xs">${kwhDisplay}</td>
+            <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">${escapeHtml(r.overallStatus)}</span></td>
+            <td class="px-4 py-3 text-center"><span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600"><i data-lucide="image" class="w-3.5 h-3.5"></i> ${(r.photos || []).length}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap no-print">
+              <button type="button" onclick="openDetailModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 rounded-lg transition">Detail</button>
+              ${allowDelete
+                ? `<button type="button" onclick="deleteReport('${escapeHtml(r.id)}')" class="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">Hapus</button>`
+                : `<span class="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-400 cursor-not-allowed" title="Hanya pembuat laporan atau Admin yang dapat menghapus"><i data-lucide="lock" class="w-3 h-3"></i></span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+      safeCreateIcons();
+    }
+
+    function printRecapWithPhotos() {
+      const list = getFilteredReports();
+      if (!list.length) { showToast('Tidak ada data laporan untuk dicetak.', true); return; }
+
+      const container = document.getElementById('print-recap-container');
+      if (!container) return;
+
+      const printDate = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+
+      container.innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-3 mb-4">
+          <h1 class="text-xl font-extrabold text-slate-900">REKAP LAPORAN INSPEKSI — GEDUNG ARSIP DITJEN AHU</h1>
+          <p class="text-xs text-slate-600 mt-1">Dicetak pada: ${escapeHtml(printDate)} &bull; Total Laporan: ${list.length}</p>
+        </div>
+        ${list.map((r, index) => {
+          const dt = r.datetime ? String(r.datetime).replace('T', ' ') : '-';
+          const hasKwh = (r.kwhTotal !== '' && r.kwhTotal !== undefined && r.kwhTotal !== null);
+          const photosHtml = (r.photos && r.photos.length) ? `
+            <div class="mt-3 pt-3 border-t border-slate-200">
+              <p class="text-xs font-bold text-slate-800 mb-2">Dokumentasi Foto (${r.photos.length}):</p>
+              <div class="grid grid-cols-2 gap-3">
+                ${r.photos.map((p, i) => `
+                  <div class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+                    <img src="${p.dataUrl}" alt="Foto ${i + 1}" class="w-full h-44 object-cover block" />
+                    ${p.caption ? `<p class="text-[11px] p-1.5 text-slate-700 bg-slate-50 border-t border-slate-200">${escapeHtml(p.caption)}</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `<p class="text-xs text-slate-400 italic mt-2">Tidak ada foto terlampir.</p>`;
+          const itemsHtml = (r.items && r.items.length) ? `
+            <div class="mt-2 grid grid-cols-1 gap-1 text-[11px]">
+              ${r.items.map(it => `
+                <div class="flex justify-between border-b border-slate-100 py-0.5">
+                  <span>${escapeHtml(it.label)}${it.note ? ` <em class="text-slate-500">(${escapeHtml(it.note)})</em>` : ''}</span>
+                  <strong class="ml-2 shrink-0">${escapeHtml(it.status)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : '';
+          return `
+            <div class="print-card border border-slate-300 rounded-xl p-4 mb-5 bg-white">
+              <div class="flex justify-between items-start border-b border-slate-200 pb-2 mb-2">
+                <div>
+                  <h2 class="text-sm font-extrabold text-slate-900">${index + 1}. ${escapeHtml(r.locationName)} (${escapeHtml(r.locationId)})</h2>
+                  <p class="text-xs text-slate-600">
+                    Petugas: <strong>${escapeHtml(r.inspector)}</strong>${r.nip ? ` (${escapeHtml(r.nip)})` : ''} &bull;
+                    Shift: ${escapeHtml(r.shift)} &bull; Waktu: ${escapeHtml(dt)}
+                  </p>
+                </div>
+                <span class="px-2.5 py-0.5 text-xs font-bold border border-slate-400 rounded-full">${escapeHtml(r.overallStatus)}</span>
+              </div>
+              ${hasKwh ? `
+                <div class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 mb-2">
+                  <strong>kWh Meter:</strong> LWBP: ${formatNumber(r.kwhLwbp)} kWh &bull; WBP: ${formatNumber(r.kwhWbp)} kWh &bull; <strong>Total: ${formatNumber(r.kwhTotal)} kWh</strong>
+                </div>
+              ` : ''}
+              ${itemsHtml}
+              ${r.generalNotes ? `<p class="text-xs mt-2 bg-slate-50 p-2 rounded border border-slate-200"><strong>Catatan Umum:</strong> ${escapeHtml(r.generalNotes)}</p>` : ''}
+              ${photosHtml}
+              ${r.signature ? `
+                <div class="mt-3 pt-2 border-t border-slate-200 flex justify-end">
+                  <div class="text-center">
+                    <p class="text-[10px] text-slate-500 mb-1">Tanda Tangan Petugas</p>
+                    <img src="${r.signature}" alt="TTD" class="h-14 border border-slate-200 rounded bg-white p-0.5 mx-auto" />
+                    <p class="text-[10px] font-bold text-slate-800 mt-0.5">${escapeHtml(r.inspector)}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+
+      const viewHistory = document.getElementById('view-history');
+      if (viewHistory) viewHistory.classList.add('no-print');
+      setTimeout(() => {
+        window.print();
+        if (viewHistory) viewHistory.classList.remove('no-print');
+      }, 250);
+    }
+
+    function deleteReport(id) {
+      const target = reports.find(r => r.id === id);
+      if (!target) return;
+      if (!canDeleteReport(target)) {
+        showToast('Anda tidak memiliki izin menghapus laporan ini. Hanya pembuat laporan atau Admin yang dapat menghapus.', true);
+        return;
+      }
+      showConfirmDialog({
+        title: 'Hapus Laporan',
+        message: 'Hapus laporan ini secara permanen?',
+        confirmText: 'Ya, Hapus',
+        onConfirm: async () => {
+          try {
+            if (rtdb && rtdbRef) await rtdbRef.child(id).remove();
+            else {
+              reports = reports.filter(r => r.id !== id);
+              try { localStorage.setItem('ahu_checklist_reports', JSON.stringify(reports)); } catch (_) {}
+              renderHistory();
+            }
+            showToast('Laporan berhasil dihapus.');
+          } catch (err) {
+            showToast('Gagal menghapus: ' + (err.message || err), true);
+          }
+        }
+      });
+    }
+
+    function openDetailModal(id) {
+      const r = reports.find(x => x.id === id);
+      if (!r) return;
+      const titleEl = document.getElementById('detail-title');
+      const subEl = document.getElementById('detail-subtitle');
+      const bodyEl = document.getElementById('detail-body');
+      if (!bodyEl) return;
+
+      if (titleEl) titleEl.textContent = `${r.locationName} (${r.locationId})`;
+      if (subEl) subEl.textContent = `${r.inspector}${r.nip ? ' • ' + r.nip : ''} • ${r.shift} • ${(r.datetime || '').replace('T', ' ')}`;
+      const hasKwh = (r.kwhLwbp !== '' && r.kwhLwbp !== undefined) || (r.kwhWbp !== '' && r.kwhWbp !== undefined) || (r.kwhTotal !== '' && r.kwhTotal !== undefined);
+      const kwhHtml = hasKwh ? `
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+          <h4 class="text-xs font-bold uppercase text-blue-800 mb-2 flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5"></i> Pencatatan kWh Meter</h4>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white rounded-lg p-2 border border-blue-100"><p class="text-[10px] font-semibold text-slate-500">LWBP</p><p class="text-xs sm:text-sm font-bold text-slate-800">${r.kwhLwbp !== '' && r.kwhLwbp !== undefined ? formatNumber(r.kwhLwbp) : '-'} kWh</p></div>
+            <div class="bg-white rounded-lg p-2 border border-blue-100"><p class="text-[10px] font-semibold text-slate-500">WBP</p><p class="text-xs sm:text-sm font-bold text-slate-800">${r.kwhWbp !== '' && r.kwhWbp !== undefined ? formatNumber(r.kwhWbp) : '-'} kWh</p></div>
+            <div class="bg-blue-600 text-white rounded-lg p-2 shadow-sm"><p class="text-[10px] font-semibold text-blue-100">Total kWh</p><p class="text-xs sm:text-sm font-extrabold">${r.kwhTotal !== '' && r.kwhTotal !== undefined ? formatNumber(r.kwhTotal) : '-'} kWh</p></div>
+          </div>
+        </div>` : '';
+      const itemsHtml = (r.items || []).map(it => {
+        let cls = 'text-emerald-700 bg-emerald-50';
+        if (it.status === 'Perlu Perhatian') cls = 'text-amber-700 bg-amber-50';
+        else if (it.status === 'Rusak/Temuan') cls = 'text-rose-700 bg-rose-50';
+        else if (it.status === 'N/A') cls = 'text-slate-600 bg-slate-100';
+        return `<div class="flex items-start justify-between gap-2 py-2 border-b border-slate-100 last:border-b-0 text-xs"><div><p class="font-semibold text-slate-800">${escapeHtml(it.label)}</p>${it.note ? `<p class="text-slate-500 italic mt-0.5">Catatan: ${escapeHtml(it.note)}</p>` : ''}</div><span class="px-2 py-0.5 rounded font-bold shrink-0 ${cls}">${escapeHtml(it.status)}</span></div>`;
+      }).join('');
+      const photosHtml = (r.photos && r.photos.length) ? `
+        <div><h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Dokumentasi Foto (${r.photos.length})</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${r.photos.map((p, i) => `
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <img src="${p.dataUrl}" alt="Foto ${i + 1}" onclick="openLightboxByIndex('${escapeHtml(r.id)}', ${i})" class="w-full h-28 object-cover cursor-pointer" />
+            ${p.caption ? `<p class="text-[11px] p-1.5 text-slate-600">${escapeHtml(p.caption)}</p>` : ''}
+          </div>`).join('')}</div></div>` : '';
+
+      bodyEl.innerHTML = `
+        ${kwhHtml}
+        <div><h4 class="text-xs font-bold uppercase text-slate-500 mb-1">Hasil Pemeriksaan</h4><div class="bg-white border border-slate-200 rounded-xl px-3 py-1">${itemsHtml || '<p class="text-xs text-slate-400 py-2">Tidak ada item checklist (pencatatan kWh).</p>'}</div></div>
+        ${r.generalNotes ? `<div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs"><strong class="block text-slate-700 mb-1">Catatan Umum:</strong>${escapeHtml(r.generalNotes)}</div>` : ''}
+        ${photosHtml}
+        ${r.signature ? `<div><h4 class="text-xs font-bold uppercase text-slate-500 mb-1">Tanda Tangan Petugas</h4><img src="${r.signature}" alt="Tanda Tangan" class="h-24 border border-slate-200 rounded-xl bg-white p-1" /></div>` : ''}
+      `;
+      document.getElementById('detail-modal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+    function closeDetailModal() { document.getElementById('detail-modal')?.classList.add('hidden'); }
+    function openLightboxByIndex(sourceId, idx) {
+      let photo = sourceId === 'upload' ? uploadedPhotos[idx] : reports.find(r => r.id === sourceId)?.photos?.[idx];
+      if (!photo) return;
+      const img = document.getElementById('lightbox-img');
+      const cap = document.getElementById('lightbox-caption');
+      if (img) img.src = photo.dataUrl;
+      if (cap) cap.textContent = photo.caption || 'Foto Dokumentasi';
+      document.getElementById('lightbox-modal')?.classList.remove('hidden');
+    }
+    function closeLightbox() { document.getElementById('lightbox-modal')?.classList.add('hidden'); }
+
+    // ==================== EXPORT CSV ====================
+    function exportCSV() {
+      const list = getFilteredReports();
+      if (!list.length) { showToast('Tidak ada data untuk diekspor.', true); return; }
+      const headers = ['ID Laporan', 'Tanggal & Jam', 'Kode Lokasi', 'Nama Lokasi', 'Petugas', 'NIP', 'Shift', 'Status Umum', 'LWBP (kWh)', 'WBP (kWh)', 'Total kWh', 'Jumlah Foto', 'Catatan Umum'];
+      const rows = list.map(r => [
+        r.id, (r.datetime || '').replace('T', ' '), r.locationId, r.locationName, r.inspector, r.nip || '', r.shift, r.overallStatus,
+        r.kwhLwbp !== undefined && r.kwhLwbp !== '' ? r.kwhLwbp : '',
+        r.kwhWbp !== undefined && r.kwhWbp !== '' ? r.kwhWbp : '',
+        r.kwhTotal !== undefined && r.kwhTotal !== '' ? r.kwhTotal : '',
+        (r.photos || []).length, (r.generalNotes || '').replace(/"/g, '""')
+      ].map(v => `"${String(v).replace(/\r?\n/g, ' ')}"`).join(','));
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Rekap_Checklist_GEDUNG_ARSIP_DITJEN_AHU_by_OoZ_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh.');
+    }
+
+    // ==================== QR CODE GENERATOR ====================
+    function renderQRCards() {
+      const grid = document.getElementById('qr-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = LOCATIONS.map(loc => `
+        <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col items-center text-center gap-3">
+          <div><p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">GEDUNG ARSIP DITJEN AHU by OoZ</p><h3 class="text-lg font-extrabold text-slate-900 mt-0.5">${escapeHtml(loc.name)}</h3><p class="text-xs font-mono text-slate-500">${escapeHtml(loc.id)}</p></div>
+          <div id="qrcode-${loc.id}" class="p-3 bg-white border border-slate-200 rounded-xl shadow-inner flex items-center justify-center min-w-[174px] min-h-[174px]"></div>
+          <p class="text-[11px] text-slate-500">Scan QR ini untuk mengisi checklist inspeksi lokasi</p>
+          <button type="button" onclick="downloadQR('${loc.id}', '${escapeHtml(loc.name)}')" class="no-print w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-semibold rounded-xl transition"><i data-lucide="download" class="w-4 h-4"></i> Unduh PNG</button>
+        </div>`).join('');
+
+      LOCATIONS.forEach(loc => {
+        const target = document.getElementById(`qrcode-${loc.id}`);
+        if (!target) return;
+        target.innerHTML = '';
+
+        let rendered = false;
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(target, {
+              text: loc.id, width: 150, height: 150,
+              colorDark: '#0f172a', colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.H
+            });
+            rendered = Boolean(target.querySelector('canvas, img'));
+          } catch (_) { rendered = false; }
+        }
+
+        if (!rendered) {
+          const fallbackImg = document.createElement('img');
+          fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(loc.id)}`;
+          fallbackImg.alt = `QR ${loc.name}`;
+          fallbackImg.width = 150;
+          fallbackImg.height = 150;
+          fallbackImg.crossOrigin = 'anonymous';
+          fallbackImg.className = 'w-[150px] h-[150px] object-contain';
+          target.appendChild(fallbackImg);
+        }
+      });
+      safeCreateIcons();
+    }
+
+    function downloadQR(id, name) {
+      const container = document.getElementById(`qrcode-${id}`);
+      const img = container?.querySelector('img, canvas');
+      if (!img) { showToast('QR Code belum siap diunduh.', true); return; }
+      const src = img.tagName === 'IMG' ? img.src : img.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = `QR_${id}_${name.replace(/\s+/g, '_')}.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast'), msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.toggle('bg-rose-700', isError);
+      toast.classList.toggle('bg-slate-900', !isError);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // ==================== PWA ====================
+    function createAppIconDataUrl(size) {
+      const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#1e3a8a');
+      const r = Math.round(size * 0.22);
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(0, 0, size, size, r); else ctx.rect(0, 0, size, size);
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      const pad = size * 0.22, boxW = size - pad * 2, boxH = size * 0.56, topY = size * 0.24;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(pad, topY, boxW, boxH, size * 0.06); else ctx.rect(pad, topY, boxW, boxH);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      const cols = 3, rows = 3, gap = size * 0.045, cellW = (boxW - gap * (cols + 1)) / cols, cellH = (boxH - gap * (rows + 1)) / rows;
+      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) ctx.fillRect(pad + gap + col * (cellW + gap), topY + gap + row * (cellH + gap), cellW, cellH);
+      return canvas.toDataURL('image/png');
+    }
+    function setupPWAManifest() {
+      const icon192 = createAppIconDataUrl(192), icon512 = createAppIconDataUrl(512);
+      const appleIcon = document.getElementById('pwa-apple-icon'); if (appleIcon) appleIcon.href = icon192;
+      const manifest = {
+        name: 'GEDUNG ARSIP DITJEN AHU by OoZ - Checklist Inspeksi', short_name: 'Arsip AHU',
+        description: 'Aplikasi checklist inspeksi & monitoring fasilitas gedung berbasis QR Code (Paperless).',
+        start_url: './', scope: './', display: 'standalone', orientation: 'portrait-primary',
+        background_color: '#0f172a', theme_color: '#0f172a',
+        icons: [{ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+      };
+      const link = document.getElementById('pwa-manifest-link');
+      if (link) link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    }
+    function registerPWAServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+      const swCode = `const CACHE_NAME='arsip-ahu-ooz-v3';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(['./']).catch(()=>{})));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));self.clients.claim()});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE_NAME).then(ca=>ca.put(e.request,c).catch(()=>{}));return r}).catch(()=>caches.match(e.request)))});`;
+      navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' })), { scope: './' }).catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); }
+    });
+    async function installPWA() {
+      if (!deferredInstallPrompt) { showToast('Gunakan menu browser lalu pilih "Add to Home Screen" / "Install App".'); return; }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+      if (outcome === 'accepted') showToast('Aplikasi berhasil diinstal ke perangkat!');
+    }
+    window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; showToast('GEDUNG ARSIP DITJEN AHU by OoZ siap dipakai sebagai aplikasi.'); });
+  </script>
+</body>
+</html>
